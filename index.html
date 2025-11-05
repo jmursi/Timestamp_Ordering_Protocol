@@ -1,0 +1,1078 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Database Transaction Management</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .slide-container {
+            width: 100%;
+            max-width: 1000px;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+
+        .slide {
+            display: none;
+            padding: 60px;
+            min-height: 600px;
+            animation: fadeIn 0.5s;
+        }
+
+        .slide.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        h1 {
+            color: #667eea;
+            font-size: 2.5em;
+            margin-bottom: 30px;
+            border-bottom: 4px solid #667eea;
+            padding-bottom: 15px;
+        }
+
+        h2 {
+            color: #764ba2;
+            font-size: 1.8em;
+            margin: 25px 0 15px 0;
+        }
+
+        h3 {
+            color: #667eea;
+            font-size: 1.3em;
+            margin: 20px 0 10px 0;
+        }
+
+        p {
+            font-size: 1.1em;
+            line-height: 1.6;
+            color: #333;
+            margin: 10px 0;
+        }
+
+        ul, ol {
+            margin: 15px 0 15px 30px;
+            font-size: 1.1em;
+            line-height: 1.8;
+        }
+
+        li {
+            margin: 8px 0;
+            color: #444;
+        }
+
+        .highlight {
+            background: #fff3cd;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-weight: 600;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            font-size: 1.1em;
+        }
+
+        th, td {
+            border: 2px solid #667eea;
+            padding: 12px;
+            text-align: center;
+        }
+
+        th {
+            background: #667eea;
+            color: white;
+            font-weight: 600;
+        }
+
+        td {
+            background: #f8f9fa;
+        }
+
+        .checkmark {
+            color: #28a745;
+            font-weight: bold;
+            font-size: 1.2em;
+        }
+
+        .crossmark {
+            color: #dc3545;
+            font-weight: bold;
+            font-size: 1.2em;
+        }
+
+        .code-block {
+            background: #2d2d2d;
+            color: #f8f8f2;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 15px 0;
+            font-family: 'Courier New', monospace;
+            font-size: 0.95em;
+            overflow-x: auto;
+            line-height: 1.6;
+        }
+
+        .keyword {
+            color: #ff79c6;
+        }
+
+        .string {
+            color: #f1fa8c;
+        }
+
+        .comment {
+            color: #6272a4;
+        }
+
+        .navigation {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 60px;
+            background: #f8f9fa;
+            border-top: 2px solid #e9ecef;
+        }
+
+        .nav-btn {
+            padding: 12px 30px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1em;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 600;
+        }
+
+        .nav-btn:hover {
+            background: #764ba2;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+        }
+
+        .nav-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .slide-counter {
+            font-size: 1.1em;
+            color: #666;
+            font-weight: 600;
+        }
+
+        .box {
+            background: #f0f4ff;
+            border-left: 4px solid #667eea;
+            padding: 15px 20px;
+            margin: 15px 0;
+            border-radius: 4px;
+        }
+
+        .warning-box {
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+        }
+
+        .success-box {
+            background: #d4edda;
+            border-left: 4px solid #28a745;
+        }
+    </style>
+</head>
+<body>
+    <div class="slide-container">
+        <!-- Slide 36 -->
+        <div class="slide active">
+            <h1>Timestamp Ordering Protocol</h1>
+            <div class="box">
+                <h3>Concept</h3>
+                <p>Assign unique timestamp to each transaction to determine execution order</p>
+            </div>
+            <h2>Rules</h2>
+            <ul>
+                <li><span class="highlight">Read operations</span> allowed if timestamp ≥ write-timestamp</li>
+                <li><span class="highlight">Write operations</span> allowed if timestamp ≥ read-timestamp AND write-timestamp</li>
+                <li>Otherwise, transaction is <strong>aborted and restarted</strong></li>
+            </ul>
+            <div class="box success-box">
+                <p><strong>Key Benefit:</strong> No locks required - uses timestamps for ordering instead</p>
+            </div>
+        </div>
+
+        <!-- Slide 37 -->
+        <div class="slide">
+            <h1>Thomas' Write Rule</h1>
+            <div class="box">
+                <h3>Optimization for Write Operations</h3>
+                <p>If timestamp < write-timestamp, simply <strong>ignore the write</strong> instead of aborting</p>
+            </div>
+            <h2>When Applicable</h2>
+            <p>Late write doesn't affect consistency - the data has already been overwritten by a later transaction</p>
+            <h2>Benefit</h2>
+            <div class="success-box">
+                <p>✓ Reduces unnecessary aborts</p>
+                <p>✓ Improves overall system performance</p>
+                <p>✓ Still maintains serializability</p>
+            </div>
+        </div>
+
+        <!-- Slide 38 -->
+        <div class="slide">
+            <h1>Multiversion Timestamp Ordering</h1>
+            <div class="box">
+                <h3>Concept</h3>
+                <p>Maintain multiple versions of data items, each with its own timestamp</p>
+            </div>
+            <h2>Operations</h2>
+            <h3>Read Operations</h3>
+            <p>Get appropriate version based on transaction timestamp - always successful</p>
+            <h3>Write Operations</h3>
+            <p>Create new version with transaction timestamp</p>
+            <div class="success-box">
+                <h3>Benefits</h3>
+                <ul>
+                    <li>Increases concurrency significantly</li>
+                    <li>Readers never blocked by writers</li>
+                    <li>Writers never blocked by readers</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Slide 39 -->
+        <div class="slide">
+            <h1>Validation-Based Protocols (Optimistic)</h1>
+            <div class="box">
+                <h3>Approach</h3>
+                <p>Assume conflicts are rare, validate at commit time</p>
+            </div>
+            <h2>Three Phases</h2>
+            <ol>
+                <li><strong>Read Phase:</strong> Read values, compute results locally</li>
+                <li><strong>Validation Phase:</strong> Check for conflicts with other transactions</li>
+                <li><strong>Write Phase:</strong> Make changes permanent if validation passes</li>
+            </ol>
+            <div class="box warning-box">
+                <p><strong>Note:</strong> If validation fails, transaction must be aborted and restarted</p>
+            </div>
+            <div class="success-box">
+                <p><strong>Best for:</strong> Read-heavy workloads with few conflicts</p>
+            </div>
+        </div>
+
+        <!-- Slide 40 -->
+        <div class="slide">
+            <h1>Multiple Granularity Locking</h1>
+            <div class="box">
+                <h3>Concept</h3>
+                <p>Lock at different levels of granularity for optimal performance</p>
+            </div>
+            <h2>Hierarchy Levels</h2>
+            <ol>
+                <li><span class="highlight">Database level</span> - Entire database</li>
+                <li><span class="highlight">Table level</span> - Whole table</li>
+                <li><span class="highlight">Page level</span> - Database page</li>
+                <li><span class="highlight">Record level</span> - Individual row</li>
+                <li><span class="highlight">Attribute level</span> - Single field</li>
+            </ol>
+            <div class="box success-box">
+                <h3>Intention Locks</h3>
+                <p>Signal intention to lock at finer granularity levels without locking entire hierarchy</p>
+            </div>
+        </div>
+
+        <!-- Slide 41 -->
+        <div class="slide">
+            <h1>Intention Locks</h1>
+            <h2>Lock Types</h2>
+            <div class="box">
+                <h3>IS - Intention Shared</h3>
+                <p>Intent to get <strong>shared locks</strong> at lower levels</p>
+            </div>
+            <div class="box">
+                <h3>IX - Intention Exclusive</h3>
+                <p>Intent to get <strong>exclusive locks</strong> at lower levels</p>
+            </div>
+            <div class="box">
+                <h3>SIX - Shared + Intention Exclusive</h3>
+                <p><strong>Shared</strong> at current level, <strong>IX</strong> at lower levels</p>
+            </div>
+            <div class="success-box">
+                <p><strong>Purpose:</strong> Allow efficient locking at multiple levels while preventing conflicts</p>
+            </div>
+        </div>
+
+        <!-- Slide 42 -->
+        <div class="slide">
+            <h1>Lock Compatibility Matrix</h1>
+            <p>Shows which lock types can coexist</p>
+            <table>
+                <thead>
+                    <tr>
+                        <th></th>
+                        <th>IS</th>
+                        <th>IX</th>
+                        <th>S</th>
+                        <th>SIX</th>
+                        <th>X</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <th>IS</th>
+                        <td class="checkmark">✓</td>
+                        <td class="checkmark">✓</td>
+                        <td class="checkmark">✓</td>
+                        <td class="checkmark">✓</td>
+                        <td class="crossmark">✗</td>
+                    </tr>
+                    <tr>
+                        <th>IX</th>
+                        <td class="checkmark">✓</td>
+                        <td class="checkmark">✓</td>
+                        <td class="crossmark">✗</td>
+                        <td class="crossmark">✗</td>
+                        <td class="crossmark">✗</td>
+                    </tr>
+                    <tr>
+                        <th>S</th>
+                        <td class="checkmark">✓</td>
+                        <td class="crossmark">✗</td>
+                        <td class="checkmark">✓</td>
+                        <td class="crossmark">✗</td>
+                        <td class="crossmark">✗</td>
+                    </tr>
+                    <tr>
+                        <th>SIX</th>
+                        <td class="checkmark">✓</td>
+                        <td class="crossmark">✗</td>
+                        <td class="crossmark">✗</td>
+                        <td class="crossmark">✗</td>
+                        <td class="crossmark">✗</td>
+                    </tr>
+                    <tr>
+                        <th>X</th>
+                        <td class="crossmark">✗</td>
+                        <td class="crossmark">✗</td>
+                        <td class="crossmark">✗</td>
+                        <td class="crossmark">✗</td>
+                        <td class="crossmark">✗</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Slide 43 -->
+        <div class="slide">
+            <h1>Index Locking</h1>
+            <div class="box warning-box">
+                <h3>Challenge</h3>
+                <p>Locking in B+ trees and other index structures requires special techniques</p>
+            </div>
+            <h2>Solutions</h2>
+            <div class="box">
+                <h3>Crabbing Protocol</h3>
+                <p>Lock parent node, then child node, release parent after child is locked</p>
+                <p><strong>Purpose:</strong> Ensure safe traversal without deadlocks</p>
+            </div>
+            <div class="box">
+                <h3>Next-Key Locking</h3>
+                <p>Lock a record and the gap before it</p>
+                <p><strong>Purpose:</strong> Prevent phantom reads in range queries</p>
+            </div>
+        </div>
+
+        <!-- Slide 44 -->
+        <div class="slide">
+            <h1>Concurrency in B+ Trees</h1>
+            <h2>Advanced Techniques</h2>
+            <div class="box">
+                <h3>Latch-Crabbing</h3>
+                <p>Short-term locks (latches) for tree traversal - held only during tree modification</p>
+            </div>
+            <div class="box">
+                <h3>Right-Link Technique</h3>
+                <p>Add links between sibling nodes to allow concurrent splits without blocking readers</p>
+            </div>
+            <div class="box">
+                <h3>Optimistic Traversals</h3>
+                <p>Traverse without locks, then validate after traversal completes</p>
+            </div>
+            <div class="success-box">
+                <p><strong>Goal:</strong> Maximize concurrency while maintaining index consistency</p>
+            </div>
+        </div>
+
+        <!-- Slide 45 -->
+        <div class="slide">
+            <h1>Concurrency Control Summary</h1>
+            <h2>Lock-Based Protocols</h2>
+            <ul>
+                <li>Two-Phase Locking (2PL)</li>
+                <li>Strict 2PL</li>
+                <li>Multiple Granularity</li>
+            </ul>
+            <h2>Timestamp-Based Protocols</h2>
+            <ul>
+                <li>Basic timestamp ordering</li>
+                <li>Multiversion timestamp</li>
+            </ul>
+            <h2>Optimistic Protocols</h2>
+            <ul>
+                <li>Validation-based protocols</li>
+            </ul>
+            <div class="box success-box">
+                <p><strong>Choosing the right protocol depends on:</strong> workload characteristics, conflict frequency, and performance requirements</p>
+            </div>
+        </div>
+
+        <!-- Slide 46 -->
+        <div class="slide">
+            <h1>Database Recovery - Introduction</h1>
+            <div class="box">
+                <h3>Purpose</h3>
+                <p>Restore database to consistent state after failures</p>
+            </div>
+            <h2>Failure Types</h2>
+            <ol>
+                <li><span class="highlight">Transaction failures</span> - Logic errors, deadlocks</li>
+                <li><span class="highlight">System crashes</span> - Power failure, OS crash</li>
+                <li><span class="highlight">Disk failures</span> - Physical media damage</li>
+                <li><span class="highlight">Catastrophic failures</span> - Natural disasters</li>
+            </ol>
+            <div class="box warning-box">
+                <p><strong>Critical:</strong> Recovery mechanisms must handle all failure types to ensure data durability</p>
+            </div>
+        </div>
+
+        <!-- Slide 47 -->
+        <div class="slide">
+            <h1>Failure Classification</h1>
+            <div class="box">
+                <h3>Transaction Failures</h3>
+                <p>Logical errors, deadlocks, integrity constraint violations</p>
+                <p><strong>Impact:</strong> Single transaction affected</p>
+            </div>
+            <div class="box">
+                <h3>System Crashes</h3>
+                <p>Power failure, OS crash, DBMS software failure</p>
+                <p><strong>Impact:</strong> Main memory contents lost, disk intact</p>
+            </div>
+            <div class="box">
+                <h3>Disk Failures</h3>
+                <p>Head crashes, disk controller failures, corruption</p>
+                <p><strong>Impact:</strong> Permanent data loss on disk</p>
+            </div>
+            <div class="box">
+                <h3>Catastrophic Failures</h3>
+                <p>Fires, floods, earthquakes</p>
+                <p><strong>Impact:</strong> Complete site destruction</p>
+            </div>
+        </div>
+
+        <!-- Slide 48 -->
+        <div class="slide">
+            <h1>Recovery Algorithm Components</h1>
+            <h2>Essential Components</h2>
+            <div class="box">
+                <h3>Logging</h3>
+                <p>Record all database changes for replay and undo</p>
+            </div>
+            <div class="box">
+                <h3>Backup</h3>
+                <p>Periodic database copies for disaster recovery</p>
+            </div>
+            <div class="box">
+                <h3>Checkpoints</h3>
+                <p>Synchronization points to reduce recovery time</p>
+            </div>
+            <div class="box">
+                <h3>Rollback</h3>
+                <p>Undo incomplete transactions</p>
+            </div>
+            <div class="box">
+                <h3>Redo</h3>
+                <p>Replay committed transactions</p>
+            </div>
+        </div>
+
+        <!-- Slide 49 -->
+        <div class="slide">
+            <h1>Log-Based Recovery</h1>
+            <div class="box">
+                <h3>Concept</h3>
+                <p>Maintain a sequential log of all database operations</p>
+            </div>
+            <h2>Log Records Contain</h2>
+            <ul>
+                <li><span class="highlight">Transaction identifier</span> - Which transaction made the change</li>
+                <li><span class="highlight">Data item identifier</span> - What data was changed</li>
+                <li><span class="highlight">Old value</span> - For undo operations</li>
+                <li><span class="highlight">New value</span> - For redo operations</li>
+                <li><span class="highlight">Transaction status</span> - Start, commit, abort markers</li>
+            </ul>
+            <div class="success-box">
+                <p><strong>Key Property:</strong> Log is written to stable storage (disk) before database modifications</p>
+            </div>
+        </div>
+
+        <!-- Slide 50 -->
+        <div class="slide">
+            <h1>Write-Ahead Logging (WAL)</h1>
+            <div class="box warning-box">
+                <h3>Fundamental Rule</h3>
+                <p>Log records MUST be written to stable storage BEFORE corresponding database updates</p>
+            </div>
+            <h2>Why WAL?</h2>
+            <p>Ensures we can recover using the log if a crash occurs during writing</p>
+            <h2>WAL Guarantees</h2>
+            <ul>
+                <li>Changes can be undone using old values in log</li>
+                <li>Changes can be redone using new values in log</li>
+                <li>No lost updates due to crashes</li>
+            </ul>
+            <div class="success-box">
+                <p><strong>Implementation:</strong> Used by all major database systems (PostgreSQL, MySQL, Oracle, SQL Server)</p>
+            </div>
+        </div>
+
+        <!-- Slide 51 -->
+        <div class="slide">
+            <h1>Immediate vs Deferred Update</h1>
+            <div class="box">
+                <h3>Immediate Update</h3>
+                <p>Database can be updated BEFORE transaction commits</p>
+                <ul>
+                    <li>Requires <strong>undo/redo</strong> recovery</li>
+                    <li>More flexible, better performance for long transactions</li>
+                </ul>
+            </div>
+            <div class="box">
+                <h3>Deferred Update</h3>
+                <p>Database updated ONLY AFTER transaction commits</p>
+                <ul>
+                    <li>Requires only <strong>redo</strong> recovery</li>
+                    <li>Also called "No-undo/redo"</li>
+                    <li>Simpler recovery but requires more buffer space</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Slide 52 -->
+        <div class="slide">
+            <h1>Undo and Redo Operations</h1>
+            <div class="box">
+                <h3>Undo Operation</h3>
+                <p>Reverse changes of uncommitted transactions</p>
+                <p><strong>Uses:</strong> Before-image (old value) from log</p>
+                <p><strong>When:</strong> Transaction aborted or system crash before commit</p>
+            </div>
+            <div class="box">
+                <h3>Redo Operation</h3>
+                <p>Replay changes of committed transactions</p>
+                <p><strong>Uses:</strong> After-image (new value) from log</p>
+                <p><strong>When:</strong> System crash after commit but before write to disk</p>
+            </div>
+            <div class="box warning-box">
+                <p><strong>Note:</strong> Both operations needed for immediate update mode</p>
+            </div>
+        </div>
+
+        <!-- Slide 53 -->
+        <div class="slide">
+            <h1>Checkpoints</h1>
+            <div class="box">
+                <h3>Purpose</h3>
+                <p>Reduce recovery time by limiting log scanning</p>
+            </div>
+            <h2>Checkpoint Process</h2>
+            <ol>
+                <li>Force-write all log records to stable storage</li>
+                <li>Write checkpoint record to log</li>
+                <li>Force-write all modified buffers to disk</li>
+                <li>Write end-checkpoint record</li>
+            </ol>
+            <div class="success-box">
+                <p><strong>Benefit:</strong> During recovery, only need to examine log from last checkpoint, not entire log history</p>
+            </div>
+        </div>
+
+        <!-- Slide 54 -->
+        <div class="slide">
+            <h1>Checkpoint Algorithm</h1>
+            <div class="code-block">
+<span class="comment">-- Checkpoint process</span>
+<span class="keyword">1.</span> Suspend transaction execution temporarily
+<span class="keyword">2.</span> Force-write all log records in memory to disk
+<span class="keyword">3.</span> Write checkpoint record: 
+   <span class="string">&lt;CHECKPOINT, active-transaction-list&gt;</span>
+<span class="keyword">4.</span> Force-write all modified database buffers to disk
+<span class="keyword">5.</span> Resume transaction execution
+            </div>
+            <div class="box warning-box">
+                <p><strong>Trade-off:</strong> Checkpoint frequency vs system availability</p>
+                <p>• Too frequent: Performance overhead</p>
+                <p>• Too infrequent: Long recovery time</p>
+            </div>
+        </div>
+
+        <!-- Slide 55 -->
+        <div class="slide">
+            <h1>Recovery with Checkpoints</h1>
+            <h2>During Recovery</h2>
+            <ol>
+                <li>Find last checkpoint in log</li>
+                <li>Initialize undo-list and redo-list</li>
+                <li>Scan log forward from checkpoint:
+                    <ul>
+                        <li>Add transactions to undo-list if start found</li>
+                        <li>Remove from undo-list if commit found</li>
+                        <li>Add to redo-list if commit found</li>
+                    </ul>
+                </li>
+                <li>Undo all transactions in undo-list (backward)</li>
+                <li>Redo all transactions in redo-list (forward)</li>
+            </ol>
+            <div class="success-box">
+                <p><strong>Result:</strong> Database restored to consistent state reflecting all committed transactions</p>
+            </div>
+        </div>
+
+        <!-- Slide 56 -->
+        <div class="slide">
+            <h1>ARIES Recovery Algorithm</h1>
+            <div class="box">
+                <h3>Advanced Recovery Algorithm with</h3>
+                <ul>
+                    <li><span class="highlight">Log Sequence Numbers (LSNs)</span> - Unique identifiers for log records</li>
+                    <li><span class="highlight">Dirty Page Table</span> - Tracks pages modified in buffer</li>
+                    <li><span class="highlight">Write-Ahead Logging</span> - Core principle</li>
+                    <li><span class="highlight">Redo then Undo approach</span> - Specific order</li>
+                </ul>
+            </div>
+            <div class="success-box">
+                <h3>Used in</h3>
+                <p>IBM DB2, Microsoft SQL Server, and other major systems</p>
+            </div>
+        </div>
+
+        <!-- Slide 57 -->
+        <div class="slide">
+            <h1>ARIES - Three Passes</h1>
+            <div class="box">
+                <h3>1. Analysis Pass</h3>
+                <p>Determine which pages are dirty and which transactions were active at crash time</p>
+            </div>
+            <div class="box">
+                <h3>2. Redo Pass</h3>
+                <p>Replay ALL changes from log (even if already on disk) - repeating history</p>
+            </div>
+            <div class="box">
+                <h3>3. Undo Pass</h3>
+                <p>Rollback all uncommitted transactions in reverse chronological order</p>
+            </div>
+            <div class="success-box">
+                <p><strong>Philosophy:</strong> "Repeat history, then undo losers" - ensures consistency</p>
+            </div>
+        </div>
+
+        <!-- Slide 58 -->
+        <div class="slide">
+            <h1>Fuzzy Checkpoints</h1>
+            <div class="box">
+                <h3>Concept</h3>
+                <p>Checkpoint without quiescing (pausing) the system</p>
+            </div>
+            <h2>Benefits</h2>
+            <ul>
+                <li><span class="highlight">No transaction suspension</span> - System remains available</li>
+                <li><span class="highlight">Better availability</span> - No downtime for checkpoints</li>
+                <li><span class="highlight">More complex recovery</span> - Trade-off for better availability</li>
+            </ul>
+            <h2>Implementation</h2>
+            <p>Maintain <strong>dirty page table</strong> to track which pages need to be written</p>
+            <div class="success-box">
+                <p><strong>Advantage:</strong> Checkpoints can happen frequently without impacting user transactions</p>
+            </div>
+        </div>
+
+        <!-- Slide 59 -->
+        <div class="slide">
+            <h1>Media Recovery</h1>
+            <div class="box warning-box">
+                <h3>For Disk Failures</h3>
+                <p>Restore from backup and apply log records</p>
+            </div>
+            <h2>Recovery Process</h2>
+            <ol>
+                <li>Restore most recent backup to a working disk</li>
+                <li>Apply log records from backup time to failure time</li>
+                <li>Redo all committed transactions</li>
+                <li>Undo all uncommitted transactions</li>
+            </ol>
+            <div class="box">
+                <p><strong>Critical:</strong> Requires both backup AND log to be stored on separate, reliable media</p>
+            </div>
+        </div>
+
+        <!-- Slide 60 -->
+        <div class="slide">
+            <h1>Remote Backup Systems</h1>
+            <div class="box">
+                <h3>Disaster Recovery</h3>
+                <p>Maintain remote copy of database at geographically separate location</p>
+            </div>
+            <h2>Approaches</h2>
+            <div class="box">
+                <h3>Hot Standby</h3>
+                <p>Continuous application of log records to remote site - immediate failover</p>
+            </div>
+            <div class="box">
+                <h3>Warm Standby</h3>
+                <p>Periodic synchronization (hourly/daily) - some data loss possible</p>
+            </div>
+            <div class="box">
+                <h3>Cold Standby</h3>
+                <p>Manual activation needed - longer recovery time</p>
+            </div>
+        </div>
+
+        <!-- Slide 61 -->
+        <div class="slide">
+            <h1>Distributed Transactions</h1>
+            <div class="box warning-box">
+                <h3>Challenge</h3>
+                <p>Maintain ACID properties across multiple databases on different servers</p>
+            </div>
+            <h2>Two-Phase Commit (2PC)</h2>
+            <div class="box">
+                <h3>Phase 1: Prepare Phase (Voting)</h3>
+                <p>Coordinator asks all participants if they can commit</p>
+            </div>
+            <div class="box">
+                <h3>Phase 2: Commit/Abort Phase (Decision)</h3>
+                <p>Coordinator tells all participants to commit or abort</p>
+            </div>
+            <div class="box">
+                <h3>Coordinator</h3>
+                <p>Manages the commit process and ensures atomicity across sites</p>
+            </div>
+        </div>
+
+        <!-- Slide 62 -->
+        <div class="slide">
+            <h1>Two-Phase Commit Protocol</h1>
+            <h2>Phase 1 - Prepare</h2>
+            <ul>
+                <li>Coordinator sends <strong>PREPARE</strong> message to all participants</li>
+                <li>Participants reply <strong>READY</strong> or <strong>ABORT</strong></li>
+                <li>Participants write prepare record to log</li>
+            </ul>
+            <h2>Phase 2 - Commit</h2>
+            <ul>
+                <li>If all participants reply READY, coordinator sends <strong>COMMIT</strong></li>
+                <li>Otherwise, coordinator sends <strong>ABORT</strong></li>
+                <li>Participants acknowledge completion</li>
+            </ul>
+            <div class="box warning-box">
+                <p><strong>Limitation:</strong> Blocking protocol - participants must wait for coordinator</p>
+            </div>
+        </div>
+
+        <!-- Slide 63 -->
+        <div class="slide">
+            <h1>Three-Phase Commit</h1>
+            <div class="box">
+                <h3>Enhanced 2PC</h3>
+                <p>Adds extra phase to handle coordinator failures</p>
+            </div>
+            <h2>Three Phases</h2>
+            <ol>
+                <li><span class="highlight">CanCommit?</span> - Voting phase</li>
+                <li><span class="highlight">PreCommit</span> - Preparation phase</li>
+                <li><span class="highlight">DoCommit</span> - Decision phase</li>
+            </ol>
+            <div class="success-box">
+                <h3>Advantage</h3>
+                <p>Avoids blocking in certain failure scenarios</p>
+                <p>Participants can make progress even if coordinator fails</p>
+            </div>
+            <div class="box warning-box">
+                <p><strong>Trade-off:</strong> More messages and latency, but better availability</p>
+            </div>
+        </div>
+
+        <!-- Slide 64 -->
+        <div class="slide">
+            <h1>Long-Running Transactions</h1>
+            <div class="box warning-box">
+                <h3>Challenge</h3>
+                <p>Traditional locking impractical for transactions lasting hours or days</p>
+            </div>
+            <h2>Solutions</h2>
+            <div class="box">
+                <h3>Sagas</h3>
+                <p>Sequence of compensating transactions that can undo work</p>
+            </div>
+            <div class="box">
+                <h3>Optimistic Concurrency Control</h3>
+                <p>Check for conflicts at commit time instead of locking</p>
+            </div>
+            <div class="box">
+                <h3>Versioning</h3>
+                <p>Keep multiple versions to allow concurrent access</p>
+            </div>
+            <div class="box">
+                <h3>Compensation-Based Recovery</h3>
+                <p>Define compensating actions for each step</p>
+            </div>
+        </div>
+
+        <!-- Slide 65 -->
+        <div class="slide">
+            <h1>Nested Transactions</h1>
+            <div class="box">
+                <h3>Concept</h3>
+                <p>Transactions within transactions - hierarchical structure</p>
+            </div>
+            <h2>Structure</h2>
+            <p>Tree hierarchy of subtransactions with parent-child relationships</p>
+            <h2>Properties</h2>
+            <ul>
+                <li>Subtransactions can commit/abort independently</li>
+                <li>Parent sees subtransaction results only if it commits</li>
+                <li>If parent aborts, all subtransactions abort</li>
+                <li>Enhanced modularity and error handling</li>
+            </ul>
+            <div class="success-box">
+                <p><strong>Use Case:</strong> Complex business workflows with multiple stages</p>
+            </div>
+        </div>
+
+        <!-- Slide 66 -->
+        <div class="slide">
+            <h1>Savepoints</h1>
+            <div class="box">
+                <h3>Feature</h3>
+                <p>Mark points within transaction for partial rollback</p>
+            </div>
+            <h2>Usage Example</h2>
+            <div class="code-block">
+<span class="keyword">BEGIN TRANSACTION;</span>
+<span class="keyword">UPDATE</span> accounts <span class="keyword">SET</span> balance = balance - <span class="string">100</span> 
+<span class="keyword">WHERE</span> id = <span class="string">1</span>;
+
+<span class="keyword">SAVEPOINT</span> after_debit;
+
+<span class="keyword">UPDATE</span> accounts <span class="keyword">SET</span> balance = balance + <span class="string">100</span> 
+<span class="keyword">WHERE</span> id = <span class="string">2</span>;
+
+<span class="comment">-- If error in second update:</span>
+<span class="keyword">ROLLBACK TO</span> after_debit;
+
+<span class="keyword">COMMIT;</span>
+            </div>
+            <div class="success-box">
+                <p><strong>Benefit:</strong> Don't need to restart entire transaction if only part fails</p>
+            </div>
+        </div>
+
+        <!-- Slide 67 -->
+        <div class="slide">
+            <h1>Transaction in Application Code</h1>
+            <h2>Best Practices</h2>
+            <ul>
+                <li>Keep transactions short - minimize lock duration</li>
+                <li>Handle exceptions properly</li>
+                <li>Use appropriate isolation levels</li>
+                <li>Test rollback scenarios</li>
+            </ul>
+            <h2>Example Pattern</h2>
+            <div class="code-block">
+<span class="keyword">try:</span>
+    begin_transaction()
+    <span class="comment"># Business logic here</span>
+    <span class="comment"># Multiple database operations</span>
+    commit_transaction()
+    
+<span class="keyword">except</span> Exception <span class="keyword">as</span> e:
+    rollback_transaction()
+    handle_error(e)
+    <span class="comment"># Log error, notify user, etc.</span>
+            </div>
+        </div>
+
+        <!-- Slide 68 -->
+        <div class="slide">
+            <h1>Performance Considerations</h1>
+            <h2>Transaction Tuning</h2>
+            <div class="box">
+                <h3>Choose Appropriate Isolation Level</h3>
+                <p>Balance consistency needs vs performance requirements</p>
+            </div>
+            <div class="box">
+                <h3>Minimize Lock Duration</h3>
+                <p>Keep transactions short, acquire locks late and release early</p>
+            </div>
+            <div class="box">
+                <h3>Avoid Long-Running Transactions</h3>
+                <p>Break up large operations when possible</p>
+            </div>
+            <div class="box">
+                <h3>Use Batch Operations</h3>
+                <p>Process multiple items in single transaction when appropriate</p>
+            </div>
+            <div class="box">
+                <h3>Monitor Deadlocks and Timeouts</h3>
+                <p>Track and optimize problem queries</p>
+            </div>
+        </div>
+
+        <!-- Slide 69 -->
+        <div class="slide">
+            <h1>Monitoring and Troubleshooting</h1>
+            <h2>Key Metrics</h2>
+            <ul>
+                <li><span class="highlight">Transaction throughput</span> - Transactions per second</li>
+                <li><span class="highlight">Average response time</span> - Time to complete transactions</li>
+                <li><span class="highlight">Deadlock frequency</span> - How often deadlocks occur</li>
+                <li><span class="highlight">Rollback rate</span> - Percentage of aborted transactions</li>
+                <li><span class="highlight">Lock wait time</span> - Time spent waiting for locks</li>
+            </ul>
+            <h2>Tools</h2>
+            <p>Database system tables, performance monitors, query analyzers, profiling tools</p>
+            <div class="box warning-box">
+                <p><strong>Proactive monitoring</strong> helps identify issues before they impact users</p>
+            </div>
+        </div>
+
+        <!-- Slide 70 -->
+        <div class="slide">
+            <h1>Real-World Implementation Examples</h1>
+            <div class="box">
+                <h3>Banking Systems</h3>
+                <ul>
+                    <li>High consistency requirements (money must be accurate)</li>
+                    <li>Complex transaction workflows (transfers, loans, payments)</li>
+                    <li>Audit trails and logging for regulatory compliance</li>
+                </ul>
+            </div>
+            <div class="box">
+                <h3>E-commerce</h3>
+                <ul>
+                    <li>Inventory management (prevent overselling)</li>
+                    <li>Order processing (cart to payment to fulfillment)</li>
+                    <li>Payment integration (coordinate with external services)</li>
+                </ul>
+            </div>
+            <div class="success-box">
+                <p><strong>Common Pattern:</strong> Use strict isolation for financial operations, relaxed for read-heavy operations</p>
+            </div>
+        </div>
+
+        <!-- Slide 71 -->
+        <div class="slide">
+            <h1>Summary and Key Takeaways</h1>
+            <h2>Transaction Management</h2>
+            <ul>
+                <li><span class="highlight">ACID properties</span> ensure reliability and consistency</li>
+                <li><span class="highlight">Concurrency control</span> maintains consistency with multiple users</li>
+                <li><span class="highlight">Recovery mechanisms</span> handle various failure types</li>
+            </ul>
+            <h2>Best Practices</h2>
+            <ul>
+                <li>Understand isolation levels and choose appropriately</li>
+                <li>Design for recoverability from day one</li>
+                <li>Monitor performance metrics continuously</li>
+                <li>Test failure scenarios before production</li>
+            </ul>
+            <div class="success-box">
+                <h3>Remember</h3>
+                <p>Transaction management is critical for data integrity - invest time in getting it right!</p>
+            </div>
+        </div>
+
+        <!-- Navigation -->
+        <div class="navigation">
+            <button class="nav-btn" id="prevBtn" onclick="changeSlide(-1)">← Previous</button>
+            <span class="slide-counter">
+                <span id="currentSlide">1</span> / <span id="totalSlides">36</span>
+            </span>
+            <button class="nav-btn" id="nextBtn" onclick="changeSlide(1)">Next →</button>
+        </div>
+    </div>
+
+    <script>
+        let currentSlide = 1;
+        const slides = document.querySelectorAll('.slide');
+        const totalSlides = slides.length;
+
+        document.getElementById('totalSlides').textContent = totalSlides;
+
+        function showSlide(n) {
+            if (n > totalSlides) {
+                currentSlide = totalSlides;
+            } else if (n < 1) {
+                currentSlide = 1;
+            } else {
+                currentSlide = n;
+            }
+
+            slides.forEach((slide, index) => {
+                slide.classList.remove('active');
+                if (index === currentSlide - 1) {
+                    slide.classList.add('active');
+                }
+            });
+
+            document.getElementById('currentSlide').textContent = currentSlide;
+            document.getElementById('prevBtn').disabled = currentSlide === 1;
+            document.getElementById('nextBtn').disabled = currentSlide === totalSlides;
+        }
+
+        function changeSlide(direction) {
+            showSlide(currentSlide + direction);
+        }
+
+        // Keyboard navigation
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowLeft') {
+                changeSlide(-1);
+            } else if (e.key === 'ArrowRight') {
+                changeSlide(1);
+            }
+        });
+
+        // Initialize
+        showSlide(1);
+    </script>
+</body>
+</html>
